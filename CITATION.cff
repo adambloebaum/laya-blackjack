@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: "Bloebaum"
     given-names: "Adam"
-version: 0.2.0
-date-released: 2026-09-21
+version: 1.0.0
+date-released: 2026-09-24
 repository-code: "https://github.com/adambloebaum/laya-blackjack"
 license: Apache-2.0

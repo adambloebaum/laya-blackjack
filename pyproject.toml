@@ -5,7 +5,7 @@ description = "A reproducible blackjack laboratory with Laya inference and train
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-authors = [{name = "Laya Blackjack contributors"}]
+authors = [{name = "Adam Bloebaum"}]
 requires-python = ">=3.11,<3.14"
 dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "numpy>=1.26,<3", "requests>=2.32,<3"]
 

@@ -2,7 +2,7 @@
 
 **A learned blackjack policy, a simulator you can inspect, and the experiments behind it.**
 
-Laya Blackjack adapts [Laya](https://huggingface.co/convaiinnovations/laya) to play blackjack using only information visible at the table. It combines a finite-shoe simulator, an interactive probability dashboard, and a reproducible training and evaluation pipeline. One learned player shares the table with up to six simulated players.
+Laya Blackjack adapts [Laya](https://huggingface.co/convaiinnovations/laya)—a 421M-parameter ModernBERT-large typed decision encoder, not a generative chat model—to play blackjack using only information visible at the table. Rather than generating text, it answers structured choice and binary probability queries over compact JSON table state. The goal is to test whether a general-purpose typed decision backbone can learn composition-dependent finite-shoe play under strict public-information boundaries and locked evaluation (not to claim 421M parameters is minimal for blackjack). It combines a finite-shoe simulator, an interactive probability dashboard, and a reproducible training and evaluation pipeline where one learned player shares the table with up to six simulated players.
 
 [Download the model](https://huggingface.co/adambloebaum/laya-blackjack) · [Performance results](docs/release-results.md) · [Model card](MODEL_CARD.md) · [Usage guide](docs/usage.md) · [GitHub release](https://github.com/adambloebaum/laya-blackjack/releases/tag/v1.0.0)
 
@@ -42,9 +42,13 @@ We fine-tuned the full Laya model through four stages, using simulated blackjack
 | Shoe-composition training | 65,536 | Add emphasis on depleted shoes and decisions affected by the remaining cards. |
 | Stronger reference targets | 65,536 | Use exact finite-shoe calculations where supported, with Monte Carlo estimates elsewhere. |
 
-Training, model selection, probability calibration and final testing use separate game groups. We also tested a loss that penalizes costly mistakes more heavily and additional training on states visited by the model itself. Neither approach established a better policy than the ordinary-imitation model from the fourth stage.
+Training, model selection, probability calibration and final testing use separate game groups. Five completed candidates were compared on **8,192 new selection states** under a Bonferroni-adjusted rule fixed before evaluation. The chosen model was then frozen before testing on **16,384 new states** and a **3-million-round** playing benchmark. The [model card](MODEL_CARD.md) gives the training settings; the [selection protocol](docs/final-release-selection.md) explains how candidates were compared.
 
-Five completed candidates were compared on **8,192 new selection states** under a rule fixed before evaluation. The chosen model was then frozen before testing on **16,384 new states** and a **3-million-round** playing benchmark. The [model card](MODEL_CARD.md) gives the training settings; the [selection protocol](docs/final-release-selection.md) explains how candidates were compared.
+### What didn't beat clean distillation
+
+- **Cost-sensitive action loss:** Adding an explicit penalty weighted by expected regret did not outperform ordinary soft-target imitation under the predeclared selection rule ([loss study](docs/teacher-cost-experiment.md)).
+- **Model-visited (DAgger-style) retraining:** Collecting and relabeling states visited by the trained policy itself—tested in a matched study and an independent replication—did not establish lower regret or higher returns than retaining the stage-four model ([model-visited study](docs/model-visited-training.md)).
+- **Batched BF16 inference parity:** Fast action-only batching occasionally flipped near-tied argmax decisions compared with the canonical three-question SDK path, even above a 0.15 logit-gap guard. All final audits and three-million-round return numbers therefore run through the exact serving path.
 
 ## Performance
 
